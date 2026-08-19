@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anbu Black Cops</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --card-bg: rgba(10, 10, 10, 0.96);
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      margin: 0;
+      padding: 20px 20px 90px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      background-color: var(--bg-color);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('1000003716.jpg') center/cover no-repeat;
+      z-index: -2;
+    }
+    body::after {
+      content: "Hellow lakshya, Tanish and Nihal";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      font-size: 5vw;
+      font-weight: 900;
+      color: rgba(56, 189, 248, 0.12);
+      pointer-events: none;
+      z-index: -1;
+      white-space: nowrap;
+      text-align: center;
+      user-select: none;
+    }
+    .container {
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+      z-index: 1;
+      margin: 0 auto;
+    }
+    .title {
+      text-align: center;
+      font-size: 2.2rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+    .btn-create {
+      width: 100%;
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn-create:hover {
+      opacity: 0.95;
+    }
+    .btn-create:active {
+      transform: scale(0.98);
+    }
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    .post-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 600px;
+    }
+    .post-author {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .post-text {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+    .post-media {
+      display: flex;
+      justify-content: center;
+    }
+    .post-media img {
+      width: 100%;
+      max-height: 350px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .pdf-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .pdf-name {
+      overflow-wrap: anywhere;
+      font-size: 0.9rem;
+    }
+    .pdf-preview a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .timestamp {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 10px;
+      text-align: center;
+    }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #050505;
+      border-top: 1px solid #334155;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+    .bottom-btn {
+      flex: 1;
+      max-width: 150px;
+      background-color: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .bottom-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .bottom-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .bottom-btn.broadcast-btn {
+      background-color: #dc2626;
+      color: white;
+      border-color: #dc2626;
+    }
+    .bottom-btn.broadcast-btn:hover {
+      background-color: #b91c1c;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 15px;
+    }
+    .modal-content {
+      background: #050505;
+      padding: 24px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: white;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: inherit;
+    }
+    textarea {
+      height: 90px;
+      resize: none;
+    }
+    .upload-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .upload-options {
+      display: flex;
+      gap: 10px;
+    }
+    .custom-file-btn {
+      flex: 1;
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px dashed var(--accent);
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+      transition: background 0.2s;
+    }
+    .custom-file-btn:hover {
+      background: #1a2744;
+    }
+    #fileSelectedName {
+      font-size: 0.8rem;
+      color: #38bdf8;
+      word-break: break-all;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .modal-actions button {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .empty-message {
+      text-align: center;
+      color: var(--text-dim);
+      margin-top: 40px;
+    }
+    .loading-message {
+      text-align: center;
+      color: var(--text-dim);
+      margin-top: 40px;
+    }
+    .call-content {
+      max-width: 850px;
+    }
+    .call-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .call-grid video {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .call-label {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+    }
+    .call-status {
+      padding: 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .call-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .call-actions button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .call-note {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .member-gate {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #000;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .member-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 30px;
+      background: #090909;
+      border: 1px solid #222;
+      border-radius: 14px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.65);
+      text-align: center;
+    }
+    .member-title {
+      color: var(--accent);
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .member-subtitle {
+      color: #aaa;
+      margin-bottom: 22px;
+    }
+    .member-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .member-buttons button,
+    .enter-btn {
+      border: 1px solid #333;
+      border-radius: 9px;
+      padding: 13px;
+      cursor: pointer;
+      font-weight: 700;
+      background: #111;
+      color: white;
+    }
+    .member-buttons button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .member-buttons .friends-btn-gate {
+      border-color: #8b5cf6;
+      color: #8b5cf6;
+    }
+    .member-buttons .friends-btn-gate:hover {
+      background: #8b5cf6;
+      color: white;
+    }
+    .code-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #222;
+    }
+    .selected-member {
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    #memberCode {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #000;
+      color: white;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .enter-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+    .enter-btn.friends-enter {
+      background: #8b5cf6;
+      border-color: #8b5cf6;
+    }
+    .code-error {
+      min-height: 20px;
+      margin-top: 10px;
+      color: #ff5c5c;
+      font-size: .85rem;
+    }
+    .friend-name-input {
+      margin-top: 10px;
+      display: none;
+    }
+    .friend-name-input input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #000;
+      color: white;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .broadcast-modal-content {
+      max-width: 900px;
+    }
+    .broadcast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .broadcast-grid video {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .session-note {
+      margin-top: 15px;
+      color: #444;
+      font-size: 0.6rem;
+    }
+    @media (max-width: 500px) {
+      body {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .title {
+        font-size: 1.8rem;
+      }
+      .bottom-bar {
+        padding: 10px 8px;
+      }
+      .bottom-btn {
+        font-size: 0.72rem;
+        padding: 9px 5px;
+        max-width: 100px;
+      }
+      .modal-content {
+        width: 100%;
+        padding: 18px;
+      }
+      .member-buttons {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== MEMBER GATE - SECURE ===== -->
+  <div id="memberGate" class="member-gate" style="display:flex;">
+    <div class="member-card">
+      <div class="member-title">🔒 ANBU BLACK COPS</div>
+      <div class="member-subtitle">⚠️ Verification required</div>
+      <div style="color:#666;font-size:0.75rem;margin-bottom:15px;">Select your name and enter your code</div>
+
+      <div class="member-buttons">
+        <button onclick="selectMember('Lakshya','Chota bheem', false)">Lakshya</button>
+        <button onclick="selectMember('Tanish','Shaktiman', false)">Tanish</button>
+        <button onclick="selectMember('Nihal','Nobita', false)">Nihal</button>
+        <button onclick="selectMember('Siddharth','Oggy', false)">Siddharth</button>
+        <button onclick="selectMember('Friends','@friend', true)" class="friends-btn-gate">👥 For Friends</button>
+      </div>
+
+      <div id="codeBox" class="code-box" style="display:none;">
+        <div id="selectedMember" class="selected-member"></div>
+        <input id="memberCode" type="password" placeholder="Enter your code" autocomplete="off" onkeydown="if(event.key==='Enter') verifyMember()">
+        
+        <!-- Friend Name Input -->
+        <div id="friendNameContainer" class="friend-name-input" style="display:none;">
+          <input id="friendNameInput" type="text" placeholder="Enter your name..." onkeydown="if(event.key==='Enter') verifyMember()">
+        </div>
+        
+        <button class="enter-btn" id="enterBtn" onclick="verifyMember()">Enter Website</button>
+        <div id="codeError" class="code-error"></div>
+      </div>
+      
+      <div class="session-note">🔐 Session expires on page refresh</div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN WEBSITE ===== -->
+  <div id="mainWebsite" style="display:none; width:100%;">
+
+    <div class="container">
+      <div class="title"><b>Anbu Black Cops</b></div>
+      <button class="btn-create" onclick="openModal()">+ Create New Post</button>
+      <div id="feed" class="feed">
+        <p class="loading-message">Loading posts...</p>
+      </div>
+    </div>
+
+    <!-- ===== BOTTOM BAR ===== -->
+    <div class="bottom-bar">
+      <button id="btn-image" class="bottom-btn" onclick="filterPosts('image')">🖼️ Images</button>
+      <button id="btn-pdf" class="bottom-btn" onclick="filterPosts('pdf')">📄 PDFs</button>
+      <button id="btn-call" class="bottom-btn" onclick="openCallModal()">📹 Video Call</button>
+      <button id="btn-broadcast" class="bottom-btn broadcast-btn" onclick="openBroadcastModal()">📡 Broadcast</button>
+    </div>
+      <!-- ===== CREATE POST MODAL ===== -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h3 style="margin: 0; color: var(--accent);">Create New Post</h3>
+      <div id="nameInputContainer">
+        <span class="upload-label">Your Name (Required for first post):</span>
+        <input type="text" id="userNameInput" placeholder="Enter your full name...">
+      </div>
+      <textarea id="chatText" placeholder="Type your chat message here..."></textarea>
+      <div>
+        <span class="upload-label">Attach File:</span>
+        <div class="upload-options">
+          <label for="imageInput" class="custom-file-btn">📸 Photo</label>
+          <label for="pdfInput" class="custom-file-btn">📄 PDF Document</label>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleFileSelect('image')">
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="display:none;" onchange="handleFileSelect('pdf')">
+        <div id="fileSelectedName" style="margin-top:8px;"></div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal()" style="background:#334155;color:white;">Cancel</button>
+        <button id="postButton" onclick="submitPost()" style="background:var(--accent);color:#0f172a;">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VIDEO CALL MODAL (4 Users Only) ===== -->
+  <div id="callModal" class="modal">
+    <div class="modal-content call-content">
+      <h3 style="margin:0;color:var(--accent);">📹 Video Call</h3>
+      <div style="color:var(--text-dim);font-size:0.8rem;text-align:center;margin-bottom:10px;">
+        👥 Allowed: Lakshya, Tanish, Nihal, Siddharth
+      </div>
+      <div class="call-grid" id="callGrid">
+        <div>
+          <div class="call-label">Your camera</div>
+          <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        <div>
+          <div class="call-label">Remote</div>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+      </div>
+      <div id="callStatus" class="call-status">Starting camera...</div>
+      <div class="call-actions">
+        <button id="startCallBtn" onclick="startVideoCall()" style="background:var(--accent);color:#0f172a;">Start Call</button>
+        <button id="muteBtn" onclick="toggleMute()" style="background:#334155;color:white;">🎙️ Mute</button>
+        <button id="cameraBtn" onclick="toggleCamera()" style="background:#334155;color:white;">📷 Camera Off</button>
+        <button onclick="endVideoCall()" style="background:#dc2626;color:white;">🔴 End</button>
+        <button onclick="closeCallModal()" style="background:#334155;color:white;">Close</button>
+      </div>
+      <p class="call-note">🔵 Only 4 users (Lakshya, Tanish, Nihal, Siddharth) can join the call.</p>
+    </div>
+  </div>
+
+  <!-- ===== BROADCAST MODAL WITH MUTE & CAMERA ===== -->
+  <div id="broadcastModal" class="modal">
+    <div class="modal-content broadcast-modal-content">
+      <h3 style="margin:0;color:#dc2626;">📡 Live Broadcast</h3>
+      <div style="color:var(--text-dim);font-size:0.8rem;text-align:center;margin-bottom:10px;">
+        🎤 Start your live broadcast - Unlimited viewers!
+      </div>
+      <div class="broadcast-grid" id="broadcastGrid">
+        <div>
+          <div class="call-label">Your camera</div>
+          <video id="broadcastLocalVideo" autoplay muted playsinline></video>
+        </div>
+        <div>
+          <div class="call-label">Viewers</div>
+          <video id="broadcastRemoteVideo" autoplay playsinline></video>
+        </div>
+      </div>
+      <div id="broadcastStatus" class="call-status">Ready to broadcast</div>
+      <div class="call-actions">
+        <button onclick="startBroadcast()" style="background:#dc2626;color:white;">▶️ Start Broadcast</button>
+        <button onclick="stopBroadcast()" style="background:#6b7280;color:white;">⏹️ Stop</button>
+        <button onclick="joinBroadcast()" style="background:#3b82f6;color:white;">👤 Join as Viewer</button>
+        <button onclick="leaveBroadcast()" style="background:#6b7280;color:white;">🚪 Leave</button>
+        <button id="broadcastMuteBtn" onclick="toggleBroadcastMute()" style="background:#6b7280;color:white;">🎙️ Mute</button>
+        <button id="broadcastCameraBtn" onclick="toggleBroadcastCamera()" style="background:#6b7280;color:white;">📷 Camera Off</button>
+        <button onclick="closeBroadcastModal()" style="background:#334155;color:white;">Close</button>
+      </div>
+      <div id="broadcastViewerCount" style="text-align:center;color:var(--text-dim);font-size:0.8rem;margin-top:8px;">
+        👥 Viewers: 0
+      </div>
+      <p class="call-note">📡 Anyone with the link can join as viewer. Unlimited viewers supported!</p>
+    </div>
+  </div>
+
+  </div>
+  <script>
+  const SUPABASE_URL = "https://nvnflcdkvaukszwaeptb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_w9V49rb7luu-1hIiEaUN5g_qdEY7zBf";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ============================================
+  // VARIABLES
+  // ============================================
+  let posts = [];
+  let currentFilter = "all";
+  let selectedFile = null;
+  let isFriendUser = false;
+  let friendName = null;
+
+  // ============================================
+  // MEMBER ACCESS - SECURE (NO CODE REVEAL)
+  // ============================================
+  let selectedMemberName = null;
+  let selectedMemberCode = null;
+  let isFriendMode = false;
+
+  function selectMember(name, code, isFriend) {
+    selectedMemberName = name;
+    selectedMemberCode = code;
+    isFriendMode = isFriend;
+    
+    document.getElementById("selectedMember").innerText = isFriend ? "Enter code" : "Enter code for " + name;
+    document.getElementById("memberCode").value = "";
+    document.getElementById("codeError").innerText = "";
+    document.getElementById("codeBox").style.display = "block";
+    
+    if (isFriend) {
+      document.getElementById("friendNameContainer").style.display = "block";
+      document.getElementById("enterBtn").className = "enter-btn friends-enter";
+      document.getElementById("enterBtn").innerText = "Enter as Friend";
+      document.getElementById("friendNameInput").value = "";
+      setTimeout(() => document.getElementById("memberCode").focus(), 50);
+    } else {
+      document.getElementById("friendNameContainer").style.display = "none";
+      document.getElementById("enterBtn").className = "enter-btn";
+      document.getElementById("enterBtn").innerText = "Enter Website";
+      setTimeout(() => document.getElementById("memberCode").focus(), 50);
+    }
+  }
+
+  function verifyMember() {
+    const entered = document.getElementById("memberCode").value.trim();
+    
+    // Friend mode verification
+    if (isFriendMode) {
+      if (entered === '@friend') {
+        const nameInput = document.getElementById("friendNameInput").value.trim();
+        if (!nameInput) {
+          document.getElementById("codeError").innerText = "❌ Please enter your name!";
+          return;
+        }
+        isFriendUser = true;
+        friendName = nameInput;
+        
+        localStorage.setItem("anbu_user_name", nameInput);
+        localStorage.setItem("anbu_is_friend", "true");
+        localStorage.setItem("anbu_session_id", Date.now().toString());
+        
+        document.getElementById("memberGate").style.display = "none";
+        document.getElementById("mainWebsite").style.display = "block";
+        loadPosts();
+      } else {
+        // SECURE: Generic error only - no code reveal
+        document.getElementById("codeError").innerText = "❌ Access Denied!";
+        document.getElementById("memberCode").value = "";
+        document.getElementById("memberCode").focus();
+        console.clear();
+      }
+      return;
+    }
+
+    // Normal member verification
+    if (entered === selectedMemberCode) {
+      localStorage.setItem("anbu_user_name", selectedMemberName);
+      localStorage.setItem("anbu_is_friend", "false");
+      localStorage.setItem("anbu_session_id", Date.now().toString());
+      
+      document.getElementById("memberGate").style.display = "none";
+      document.getElementById("mainWebsite").style.display = "block";
+      loadPosts();
+    } else {
+      // SECURE: Generic error only - no code reveal
+      document.getElementById("codeError").innerText = "❌ Access Denied!";
+      document.getElementById("memberCode").value = "";
+      document.getElementById("memberCode").focus();
+      console.clear();
+    }
+  }
+
+  function checkMemberAccess() {
+    localStorage.removeItem("anbu_session_id");
+    
+    document.getElementById("memberGate").style.display = "flex";
+    document.getElementById("mainWebsite").style.display = "none";
+    
+    document.getElementById("codeBox").style.display = "none";
+    document.getElementById("memberCode").value = "";
+    document.getElementById("friendNameInput").value = "";
+    document.getElementById("codeError").innerText = "";
+    document.getElementById("friendNameContainer").style.display = "none";
+    
+    console.clear();
+  }
+
+  // ============================================
+  // POSTS FUNCTIONS
+  // ============================================
+  function openModal() {
+    document.getElementById("modal").style.display = "flex";
+    const savedName = localStorage.getItem("anbu_user_name");
+    const nameContainer = document.getElementById("nameInputContainer");
+    if (savedName) {
+      document.getElementById("userNameInput").value = savedName;
+      nameContainer.style.display = "none";
+    } else {
+      nameContainer.style.display = "block";
+    }
+  }
+
+  function closeModal() {
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("chatText").value = "";
+    document.getElementById("imageInput").value = "";
+    document.getElementById("pdfInput").value = "";
+    document.getElementById("fileSelectedName").innerText = "";
+    selectedFile = null;
+  }
+
+  function handleFileSelect(type) {
+    const imageInput = document.getElementById("imageInput");
+    const pdfInput = document.getElementById("pdfInput");
+    const display = document.getElementById("fileSelectedName");
+    if (type === "image" && imageInput.files.length > 0) {
+      pdfInput.value = "";
+      selectedFile = imageInput.files[0];
+      display.innerText = "Selected Image: " + selectedFile.name;
+    } else if (type === "pdf" && pdfInput.files.length > 0) {
+      imageInput.value = "";
+      selectedFile = pdfInput.files[0];
+      display.innerText = "Selected PDF: " + selectedFile.name;
+    }
+  }
+
+  async function submitPost() {
+    let savedName = localStorage.getItem("anbu_user_name");
+    const nameInput = document.getElementById("userNameInput").value.trim();
+    
+    if (!savedName) {
+      if (!nameInput) {
+        alert("Please enter your name before posting!");
+        return;
+      }
+      localStorage.setItem("anbu_user_name", nameInput);
+      savedName = nameInput;
+    }
+
+    const text = document.getElementById("chatText").value.trim();
+    if (!text && !selectedFile) {
+      alert("Please write a message or select a file!");
+      return;
+    }
+
+    const postButton = document.getElementById("postButton");
+    postButton.disabled = true;
+    postButton.innerText = "Uploading...";
+
+    try {
+      let fileUrl = null;
+      let filePath = null;
+      let fileType = null;
+      let fileName = null;
+
+      if (selectedFile) {
+        fileName = selectedFile.name;
+        if (selectedFile.type.startsWith("image/")) {
+          fileType = "image";
+        } else if (selectedFile.type === "application/pdf" || selectedFile.name.toLowerCase().endsWith(".pdf")) {
+          fileType = "pdf";
+        } else {
+          throw new Error("Only images and PDF files are allowed.");
+        }
+        const cleanName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+        filePath = Date.now() + "_" + Math.random().toString(36).substring(2) + "_" + cleanName;
+        const { error: uploadError } = await supabaseClient.storage.from("post-files").upload(filePath, selectedFile);
+        if (uploadError) throw uploadError;
+        const { data: publicData } = supabaseClient.storage.from("post-files").getPublicUrl(filePath);
+        fileUrl = publicData.publicUrl;
+      }
+
+      const { error: databaseError } = await supabaseClient.from("posts").insert({
+        author: savedName,
+        text: text || null,
+        file_url: fileUrl,
+        file_type: fileType,
+        file_name: fileName,
+        file_path: filePath
+      });
+
+      if (databaseError) throw databaseError;
+
+      alert("Post uploaded successfully! 🎉");
+      closeModal();
+      await loadPosts();
+
+    } catch (error) {
+      console.error("Post upload error:", error);
+      alert("Post upload failed.\n\n" + (error.message || "Unknown error"));
+    } finally {
+      postButton.disabled = false;
+      postButton.innerText = "Post";
+    }
+  }
+
+  async function loadPosts() {
+    const feed = document.getElementById("feed");
+    try {
+      const { data, error } = await supabaseClient.from("posts").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      posts = (data || []).map(post => ({
+        id: post.id,
+        author: post.author,
+        text: post.text,
+        fileUrl: post.file_url,
+        fileType: post.file_type,
+        fileName: post.file_name,
+        filePath: post.file_path,
+        createdAt: post.created_at,
+        time: new Date(post.created_at).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+      }));
+      renderPosts();
+    } catch (error) {
+      console.error("Could not load posts:", error);
+      feed.innerHTML = `<p class="empty-message">Could not load posts.<br>Please check your Supabase connection.</p>`;
+    }
+  }
+
+  function filterPosts(type) {
+    if (currentFilter === type) {
+      currentFilter = "all";
+    } else {
+      currentFilter = type;
+    }
+    document.querySelectorAll(".bottom-btn").forEach(button => {
+      button.classList.remove("active");
+    });
+    if (currentFilter !== "all") {
+      const button = document.getElementById("btn-" + type);
+      if (button) button.classList.add("active");
+    }
+    renderPosts();
+  }
+
+  function renderPosts() {
+    const feed = document.getElementById("feed");
+    const filteredPosts = posts.filter(post => {
+      if (currentFilter === "image") return post.fileType === "image";
+      if (currentFilter === "pdf") return post.fileType === "pdf";
+      return true;
+    });
+    if (filteredPosts.length === 0) {
+      feed.innerHTML = `<p class="empty-message">No posts found.</p>`;
+      return;
+    }
+    feed.innerHTML = filteredPosts.map(post => {
+      let mediaHtml = "";
+      if (post.fileType === "image" && post.fileUrl) {
+        mediaHtml = `<div class="post-media"><img src="${post.fileUrl}" alt="Posted media" /></div>`;
+      } else if (post.fileType === "pdf" && post.fileUrl) {
+        mediaHtml = `<div class="pdf-preview"><span class="pdf-name">📄 ${post.fileName || "Document.pdf"}</span><a href="${post.fileUrl}" target="_blank" rel="noopener">Open PDF</a></div>`;
+      }
+      return `<div class="post-card"><div class="post-author">${post.author}</div>${post.text ? `<div class="post-text">${post.text}</div>` : ""}${mediaHtml}<div class="timestamp">${post.time}</div></div>`;
+    }).join("");
+  }
+        // ============================================
+    // VIDEO CALL (4 USERS - Lakshya, Tanish, Nihal, Siddharth)
+    // ============================================
+    const ALLOWED_USERS = ['Lakshya', 'Tanish', 'Nihal', 'Siddharth'];
+
+    let localStream = null;
+    let peerConnection = null;
+    let isMuted = false;
+    let isCameraOff = false;
+    let callChannel = null;
+    let isCallActive = false;
+    let myUserId = null;
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
+    function generateUserId() {
+      return "user_" + Math.random().toString(36).substring(2, 8);
+    }
+
+    function openCallModal() {
+      const userName = localStorage.getItem("anbu_user_name");
+      
+      if (!ALLOWED_USERS.includes(userName)) {
+        alert("❌ Video Call is only for: Lakshya, Tanish, Nihal, Siddharth");
+        return;
+      }
+
+      document.getElementById("callModal").style.display = "flex";
+      prepareLocalMedia();
+      
+      myUserId = localStorage.getItem("anbu_user_id");
+      if (!myUserId) {
+        myUserId = generateUserId();
+        localStorage.setItem("anbu_user_id", myUserId);
+      }
+      subscribeToCallSignaling();
+    }
+
+    function closeCallModal() {
+      endVideoCall();
+      document.getElementById("callModal").style.display = "none";
+      if (callChannel) {
+        supabaseClient.removeChannel(callChannel);
+        callChannel = null;
+      }
+    }
+
+    async function subscribeToCallSignaling() {
+      try {
+        callChannel = supabaseClient.channel('video-call-4users', {
+          config: { broadcast: { ack: true } }
+        });
+
+        callChannel
+          .on('broadcast', { event: 'offer' }, (payload) => {
+            handleCallOffer(payload.payload);
+          })
+          .on('broadcast', { event: 'answer' }, (payload) => {
+            handleCallAnswer(payload.payload);
+          })
+          .on('broadcast', { event: 'candidate' }, (payload) => {
+            handleCallCandidate(payload.payload);
+          })
+          .on('broadcast', { event: 'end-call' }, (payload) => {
+            if (payload.payload.userId !== myUserId) {
+              endVideoCall();
+              document.getElementById("callStatus").innerText = "Call ended by other user.";
+            }
+          })
+          .subscribe((status) => {
+            console.log('Call channel:', status);
+            if (status === 'SUBSCRIBED') {
+              document.getElementById("callStatus").innerText = "✅ Ready. Press Start Call.";
+            }
+          });
+
+      } catch (error) {
+        console.error('Subscribe error:', error);
+        document.getElementById("callStatus").innerText = "Could not connect to signaling.";
+      }
+    }
+
+    async function sendCallSignal(event, data) {
+      if (!callChannel) return;
+      try {
+        await callChannel.send({
+          type: 'broadcast',
+          event: event,
+          payload: { ...data, userId: myUserId }
+        });
+      } catch (error) {
+        console.error('Send signal error:', error);
+      }
+    }
+
+    async function startVideoCall() {
+      const status = document.getElementById("callStatus");
+      try {
+        await prepareLocalMedia();
+        if (!localStream) return;
+        if (isCallActive) {
+          status.innerText = "Call already active!";
+          return;
+        }
+        if (peerConnection) peerConnection.close();
+        peerConnection = new RTCPeerConnection(rtcConfig);
+        localStream.getTracks().forEach(track => {
+          peerConnection.addTrack(track, localStream);
+        });
+        peerConnection.ontrack = event => {
+          if (event.streams && event.streams[0]) {
+            document.getElementById("remoteVideo").srcObject = event.streams[0];
+          }
+        };
+        peerConnection.onconnectionstatechange = () => {
+          status.innerText = "Connection: " + peerConnection.connectionState;
+          if (peerConnection.connectionState === 'connected') {
+            isCallActive = true;
+            status.innerText = "✅ Call connected!";
+          } else if (peerConnection.connectionState === 'disconnected' ||
+            peerConnection.connectionState === 'failed') {
+            isCallActive = false;
+            status.innerText = "Call disconnected.";
+          }
+        };
+        peerConnection.onicecandidate = event => {
+          if (event.candidate) {
+            sendCallSignal('candidate', { candidate: event.candidate });
+          }
+        };
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+        await sendCallSignal('offer', { offer: offer });
+        status.innerText = "📤 Call offer sent. Waiting...";
+      } catch (error) {
+        console.error("Start call error:", error);
+        status.innerText = "Could not start call: " + error.message;
+      }
+    }
+
+    async function handleCallOffer(data) {
+      if (data.userId === myUserId) return;
+      const status = document.getElementById("callStatus");
+      try {
+        if (!peerConnection) {
+          peerConnection = new RTCPeerConnection(rtcConfig);
+          if (localStream) {
+            localStream.getTracks().forEach(track => {
+              peerConnection.addTrack(track, localStream);
+            });
+          }
+          peerConnection.ontrack = event => {
+            if (event.streams && event.streams[0]) {
+              document.getElementById("remoteVideo").srcObject = event.streams[0];
+            }
+          };
+          peerConnection.onicecandidate = event => {
+            if (event.candidate) {
+              sendCallSignal('candidate', { candidate: event.candidate });
+            }
+          };
+        }
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        await sendCallSignal('answer', { answer: answer });
+        status.innerText = "📤 Answer sent. Connecting...";
+        isCallActive = true;
+      } catch (error) {
+        console.error("Handle offer error:", error);
+        status.innerText = "Error handling call: " + error.message;
+      }
+    }
+
+    async function handleCallAnswer(data) {
+      if (data.userId === myUserId) return;
+      try {
+        if (peerConnection) {
+          await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+          document.getElementById("callStatus").innerText = "✅ Call connected!";
+          isCallActive = true;
+        }
+      } catch (error) {
+        console.error("Handle answer error:", error);
+      }
+    }
+
+    async function handleCallCandidate(data) {
+      if (data.userId === myUserId) return;
+      try {
+        if (peerConnection) {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+        }
+      } catch (error) {
+        console.error("Handle candidate error:", error);
+      }
+    }
+
+    function toggleMute() {
+      if (!localStream) return;
+      isMuted = !isMuted;
+      localStream.getAudioTracks().forEach(track => {
+        track.enabled = !isMuted;
+      });
+      document.getElementById("muteBtn").innerText = isMuted ? "🔇 Unmute" : "🎙️ Mute";
+    }
+
+    function toggleCamera() {
+      if (!localStream) return;
+      isCameraOff = !isCameraOff;
+      localStream.getVideoTracks().forEach(track => {
+        track.enabled = !isCameraOff;
+      });
+      document.getElementById("cameraBtn").innerText = isCameraOff ? "📷 Camera On" : "📷 Camera Off";
+    }
+
+    function endVideoCall() {
+      if (isCallActive) sendCallSignal('end-call', {});
+      if (peerConnection) { peerConnection.close();
+        peerConnection = null; }
+      if (localStream) { localStream.getTracks().forEach(track => track.stop());
+        localStream = null; }
+      document.getElementById("localVideo").srcObject = null;
+      document.getElementById("remoteVideo").srcObject = null;
+      const status = document.getElementById("callStatus");
+      if (status) status.innerText = "Call ended.";
+      isMuted = false;
+      isCameraOff = false;
+      isCallActive = false;
+      const muteBtn = document.getElementById("muteBtn");
+      const cameraBtn = document.getElementById("cameraBtn");
+      if (muteBtn) muteBtn.innerText = "🎙️ Mute";
+      if (cameraBtn) cameraBtn.innerText = "📷 Camera Off";
+    }
+
+    async function prepareLocalMedia() {
+      const status = document.getElementById("callStatus");
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera/microphone not supported.");
+        }
+        if (!localStream) {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          document.getElementById("localVideo").srcObject = localStream;
+        }
+        status.innerText = "Camera ready. Press Start Call.";
+      } catch (error) {
+        console.error("Camera error:", error);
+        status.innerText = "Camera permission required: " + error.message;
+      }
+    }
+
+    // ============================================
+    // BROADCAST (Unlimited Viewers) - WITH MUTE & CAMERA
+    // ============================================
+    let broadcastStream = null;
+    let broadcastChannel = null;
+    let isBroadcasting = false;
+    let isViewingBroadcast = false;
+    let broadcastViewerCount = 0;
+    let isBroadcastMuted = false;
+    let isBroadcastCameraOff = false;
+
+    function openBroadcastModal() {
+      document.getElementById("broadcastModal").style.display = "flex";
+      prepareBroadcastMedia();
+    }
+
+    function closeBroadcastModal() {
+      stopBroadcast();
+      leaveBroadcast();
+      document.getElementById("broadcastModal").style.display = "none";
+      if (broadcastChannel) {
+        supabaseClient.removeChannel(broadcastChannel);
+        broadcastChannel = null;
+      }
+    }
+
+    async function prepareBroadcastMedia() {
+      const status = document.getElementById("broadcastStatus");
+      try {
+        if (!broadcastStream) {
+          broadcastStream = await navigator.mediaDevices.getUserMedia({ 
+            video: { width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: true 
+          });
+          document.getElementById("broadcastLocalVideo").srcObject = broadcastStream;
+        }
+        status.innerText = "Camera ready. Start broadcast!";
+        
+        // Reset button states
+        document.getElementById("broadcastMuteBtn").innerText = "🎙️ Mute";
+        document.getElementById("broadcastCameraBtn").innerText = "📷 Camera Off";
+        isBroadcastMuted = false;
+        isBroadcastCameraOff = false;
+        
+      } catch (error) {
+        console.error("Camera error:", error);
+        status.innerText = "Camera permission required: " + error.message;
+      }
+    }
+
+    async function connectBroadcastChannel() {
+      try {
+        broadcastChannel = supabaseClient.channel('anbu-broadcast', {
+          config: { broadcast: { ack: true } }
+        });
+
+        broadcastChannel
+          .on('broadcast', { event: 'broadcast-start' }, (payload) => {
+            document.getElementById("broadcastStatus").innerText = "🎥 Broadcast started!";
+          })
+          .on('broadcast', { event: 'broadcast-stop' }, (payload) => {
+            document.getElementById("broadcastStatus").innerText = "⏹️ Broadcast ended";
+            document.getElementById("broadcastRemoteVideo").srcObject = null;
+            isViewingBroadcast = false;
+            broadcastViewerCount = 0;
+            document.getElementById("broadcastViewerCount").innerText = "👥 Viewers: 0";
+          })
+          .on('broadcast', { event: 'viewer-join' }, (payload) => {
+            broadcastViewerCount++;
+            document.getElementById("broadcastViewerCount").innerText = "👥 Viewers: " + broadcastViewerCount;
+          })
+          .on('broadcast', { event: 'viewer-leave' }, (payload) => {
+            broadcastViewerCount--;
+            if (broadcastViewerCount < 0) broadcastViewerCount = 0;
+            document.getElementById("broadcastViewerCount").innerText = "👥 Viewers: " + broadcastViewerCount;
+          })
+          .on('broadcast', { event: 'mute-status' }, (payload) => {
+            const status = document.getElementById("broadcastStatus");
+            if (payload.payload.muted) {
+              status.innerText = "🔇 Speaker muted";
+            } else {
+              status.innerText = "🎙️ Speaker unmuted";
+            }
+          })
+          .on('broadcast', { event: 'camera-status' }, (payload) => {
+            const status = document.getElementById("broadcastStatus");
+            if (payload.payload.cameraOff) {
+              status.innerText = "📷 Speaker camera off";
+            } else {
+              status.innerText = "📷 Speaker camera on";
+            }
+          })
+          .subscribe((status) => {
+            console.log('Broadcast channel:', status);
+          });
+
+      } catch (error) {
+        console.error('Broadcast connect error:', error);
+      }
+    }
+
+    async function sendBroadcastSignal(event, data) {
+      if (!broadcastChannel) return;
+      try {
+        await broadcastChannel.send({
+          type: 'broadcast',
+          event: event,
+          payload: data
+        });
+      } catch (error) {
+        console.error('Broadcast signal error:', error);
+      }
+    }
+
+    async function startBroadcast() {
+      if (isBroadcasting) {
+        alert("Already broadcasting!");
+        return;
+      }
+
+      try {
+        await prepareBroadcastMedia();
+        if (!broadcastStream) return;
+        await connectBroadcastChannel();
+
+        await sendBroadcastSignal('broadcast-start', {
+          userId: generateUserId(),
+          timestamp: Date.now()
+        });
+
+        isBroadcasting = true;
+        document.getElementById("broadcastStatus").innerText = "🎥 Live! You are broadcasting.";
+        document.getElementById("broadcastViewerCount").innerText = "👥 Viewers: 0";
+
+      } catch (error) {
+        console.error("Start broadcast error:", error);
+        document.getElementById("broadcastStatus").innerText = "❌ " + error.message;
+      }
+    }
+
+    async function stopBroadcast() {
+      if (!isBroadcasting) return;
+      await sendBroadcastSignal('broadcast-stop', { userId: generateUserId() });
+      isBroadcasting = false;
+      document.getElementById("broadcastStatus").innerText = "⏹️ Broadcast stopped";
+      
+      // Reset buttons
+      document.getElementById("broadcastMuteBtn").innerText = "🎙️ Mute";
+      document.getElementById("broadcastCameraBtn").innerText = "📷 Camera Off";
+      isBroadcastMuted = false;
+      isBroadcastCameraOff = false;
+    }
+
+    async function joinBroadcast() {
+      if (isViewingBroadcast) {
+        alert("Already watching!");
+        return;
+      }
+
+      try {
+        await connectBroadcastChannel();
+        await sendBroadcastSignal('viewer-join', { userId: generateUserId() });
+        isViewingBroadcast = true;
+        document.getElementById("broadcastStatus").innerText = "👀 Watching broadcast...";
+      } catch (error) {
+        console.error("Join broadcast error:", error);
+        document.getElementById("broadcastStatus").innerText = "❌ " + error.message;
+      }
+    }
+
+    async function leaveBroadcast() {
+      if (!isViewingBroadcast) return;
+      await sendBroadcastSignal('viewer-leave', { userId: generateUserId() });
+      isViewingBroadcast = false;
+      document.getElementById("broadcastStatus").innerText = "👋 Left broadcast";
+    }
+
+    // ===== TOGGLE BROADCAST MUTE =====
+    function toggleBroadcastMute() {
+      if (!broadcastStream) {
+        alert("Please start broadcast first!");
+        return;
+      }
+      
+      if (!isBroadcasting) {
+        alert("You are not broadcasting! Start broadcast first.");
+        return;
+      }
+      
+      isBroadcastMuted = !isBroadcastMuted;
+      const audioTracks = broadcastStream.getAudioTracks();
+      
+      if (audioTracks.length > 0) {
+        audioTracks.forEach(track => {
+          track.enabled = !isBroadcastMuted;
+        });
+      }
+      
+      document.getElementById("broadcastMuteBtn").innerText = isBroadcastMuted ? "🔇 Unmute" : "🎙️ Mute";
+      document.getElementById("broadcastStatus").innerText = isBroadcastMuted ? "🔇 Microphone muted" : "🎙️ Microphone active";
+      
+      // Send mute status to viewers
+      sendBroadcastSignal('mute-status', { 
+        muted: isBroadcastMuted,
+        userId: generateUserId()
+      });
+    }
+
+    // ===== TOGGLE BROADCAST CAMERA =====
+    function toggleBroadcastCamera() {
+      if (!broadcastStream) {
+        alert("Please start broadcast first!");
+        return;
+      }
+      
+      if (!isBroadcasting) {
+        alert("You are not broadcasting! Start broadcast first.");
+        return;
+      }
+      
+      isBroadcastCameraOff = !isBroadcastCameraOff;
+      const videoTracks = broadcastStream.getVideoTracks();
+      
+      if (videoTracks.length > 0) {
+        videoTracks.forEach(track => {
+          track.enabled = !isBroadcastCameraOff;
+        });
+      }
+      
+      document.getElementById("broadcastCameraBtn").innerText = isBroadcastCameraOff ? "📷 Camera On" : "📷 Camera Off";
+      document.getElementById("broadcastStatus").innerText = isBroadcastCameraOff ? "📷 Camera off" : "📷 Camera active";
+      
+      // Send camera status to viewers
+      sendBroadcastSignal('camera-status', { 
+        cameraOff: isBroadcastCameraOff,
+        userId: generateUserId()
+      });
+    }
+
+    // ============================================
+    // SECURE INIT - ALWAYS SHOW MEMBER GATE
+    // ============================================
+    window.addEventListener("DOMContentLoaded", function() {
+      console.log("🔒 Website loaded - verification required");
+      
+      // Clear any sensitive data
+      console.clear();
+      
+      document.getElementById("memberGate").style.display = "flex";
+      document.getElementById("mainWebsite").style.display = "none";
+      
+      document.getElementById("codeBox").style.display = "none";
+      document.getElementById("memberCode").value = "";
+      document.getElementById("friendNameInput").value = "";
+      document.getElementById("codeError").innerText = "";
+      document.getElementById("friendNameContainer").style.display = "none";
+      
+      loadPosts();
+    });
+
+    // If user switches tabs and comes back
+    window.addEventListener("focus", function() {
+      const gate = document.getElementById("memberGate");
+      const website = document.getElementById("mainWebsite");
+      
+      if (gate.style.display === "none" && website.style.display === "block") {
+        const sessionId = localStorage.getItem("anbu_session_id");
+        if (!sessionId) {
+          gate.style.display = "flex";
+          website.style.display = "none";
+          console.clear();
+        }
+      }
+    });
+
+    // ============================================
+    // SECURITY: Prevent Inspect Element
+    // ============================================
+    // Disable right-click
+    document.addEventListener("contextmenu", function(e) {
+      e.preventDefault();
+      return false;
+    });
+
+    // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "F12") {
+        e.preventDefault();
+        return false;
+      }
+      if (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "i")) {
+        e.preventDefault();
+        return false;
+      }
+      if (e.ctrlKey && e.shiftKey && (e.key === "J" || e.key === "j")) {
+        e.preventDefault();
+        return false;
+      }
+      if (e.ctrlKey && (e.key === "U" || e.key === "u")) {
+        e.preventDefault();
+        return false;
+      }
+    });
+
+  </script>
+</body>
+</html>
